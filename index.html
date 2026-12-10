@@ -13,9 +13,10 @@
 <link rel="preload" href="fonts/bowlby.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/hero.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
-<noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
+<noscript><style>.rv{opacity:1!important;transform:none!important}.cover{display:none!important}</style></noscript>
 </head>
 <body>
+<div class="cover" id="cover" aria-hidden="true"><span>El Secreto <small>de la</small> Nonna</span></div>
 <a class="skip" href="#carta">Saltar al contenido</a>
 
 <header class="top" id="top">
@@ -36,14 +37,15 @@
 
 <main id="inicio">
 <section class="hero">
-  <p class="script hero-kicker">cocina italiana de familia</p>
-  <h1 aria-label="Pizza, pasta y familia">
-    <span class="ln"><span class="echo-w" aria-hidden="true"><span class="echo">PIZZA PIZZA PIZZA PIZZA</span></span><span class="solid">PIZZA,</span></span>
-    <span class="ln"><span class="echo-w" aria-hidden="true"><span class="echo">PASTA PASTA PASTA PASTA</span></span><span class="solid">PASTA Y</span></span>
-    <span class="ln"><span class="echo-w" aria-hidden="true"><span class="echo">FAMILIA FAMILIA FAMILIA</span></span><span class="solid">FAMILIA</span></span>
+  <svg class="hero-path" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M790 -20 C 930 210, 720 400, 430 370 C 140 340, 90 570, 340 650 C 610 740, 930 700, 770 1020" vector-effect="non-scaling-stroke"/></svg>
+  <p class="script hero-kicker" aria-label="cocina italiana de familia"><span aria-hidden="true">cocina italiana de familia</span></p>
+  <h1 class="hero-h"><span class="sr-only">Pizza, pasta y familia</span>
+    <span class="ln" aria-hidden="true"><span class="word"><span>PIZZA,</span><span>PIZZA,</span><span>PIZZA,</span><span class="main">PIZZA,</span><span>PIZZA,</span><span>PIZZA,</span><span>PIZZA,</span></span></span>
+    <span class="ln" aria-hidden="true"><span class="word"><span>PASTA Y</span><span>PASTA Y</span><span>PASTA Y</span><span class="main">PASTA Y</span><span>PASTA Y</span><span>PASTA Y</span><span>PASTA Y</span></span></span>
+    <span class="ln" aria-hidden="true"><span class="word"><span>FAMILIA</span><span>FAMILIA</span><span>FAMILIA</span><span class="main">FAMILIA</span><span>FAMILIA</span><span>FAMILIA</span><span>FAMILIA</span></span></span>
   </h1>
-  <figure class="float f1"><img src="img/hero.webp" width="1400" height="933" alt="Pizza Margarita de masa delgada con albahaca" fetchpriority="high"></figure>
-  <figure class="float f2"><img src="img/pasta.webp" width="900" height="653" alt="Plato de espagueti con salsa de tomate y albahaca" loading="lazy"></figure>
+  <div class="float f1" data-float><figure><img src="img/hero.webp" width="1400" height="933" alt="Pizza Margarita de masa delgada con albahaca" fetchpriority="high" data-cursor="Ñam"></figure></div>
+  <div class="float f2" data-float><figure><img src="img/pasta.webp" width="900" height="653" alt="Plato de espagueti con salsa de tomate y albahaca" loading="lazy" data-cursor="Ñam"></figure></div>
   <div class="hero-cta">
     <a class="btn zig" href="#carta">Ver la carta</a>
     <a class="btn zig ghost" href="#" data-config="whatsapp-pendiente">Pedir por WhatsApp</a>
