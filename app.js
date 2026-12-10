@@ -88,14 +88,14 @@
       var st={trigger:'.hero',start:'top top',end:'+=80%',scrub:SCRUB};
       var tl=gsap.timeline({scrollTrigger:st});
       tl.to(rows[0],{xPercent:50,ease:'none',duration:1},0).to(rows[1],{xPercent:-50,ease:'none',duration:1},0).to(rows[2],{xPercent:50,ease:'none',duration:1},0).to(ctas,{x:'100vw',ease:'none',duration:1},0);
-      gsap.to($('.hero-path path'),{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:SCRUB}});
+      gsap.to($('.hero-path path'),{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'+=100%',scrub:SCRUB}});
     }
     function start(){document.fonts&&document.fonts.ready?document.fonts.ready.then(intro):intro()}
     start();
 
     /* flotantes: parallax con el scroll + seguimiento suave del mouse (solo puntero fino) */
-    gsap.to('.f1',{yPercent:-35,rotate:-14,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:SCRUB}});
-    gsap.to('.f2',{yPercent:-55,rotate:14,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:SCRUB}});
+    gsap.to('.f1',{yPercent:-35,rotate:-14,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'+=100%',scrub:SCRUB}});
+    gsap.to('.f2',{yPercent:-55,rotate:14,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'+=100%',scrub:SCRUB}});
     if(fine){
       var mx=innerWidth/2,my=innerHeight/2,qs=floats.map(function(f){var el=f.firstElementChild;return {x:gsap.quickTo(el,'x',{duration:.6,ease:'power2.out'}),y:gsap.quickTo(el,'y',{duration:.6,ease:'power2.out'}),el:f}});
       addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY},{passive:true});
@@ -105,8 +105,77 @@
           q.x((mx-cx)/innerWidth*k);q.y((my-cy)/innerHeight*k)});
       });
     }
-    /* efectos de las demás secciones */
-    if(window.sections)window.sections({reduce:reduce,fine:fine,SCRUB:SCRUB,$:$,$$:$$,splitChars:splitChars,lenis:lenis});
+    document.documentElement.classList.add('has-js');
+    sections();
+    ScrollTrigger.refresh();
+  }
+
+  function sections(){
+    /* ---- títulos en filas: texto repetido que cruza la pantalla con el scroll (power1.inOut) ---- */
+    $$('.stitle').forEach(function(t){
+      var lines=t.dataset.lines.split('|'),txt=t.textContent;
+      t.textContent='';t.setAttribute('aria-label',txt);t.classList.add('built');
+      var h=document.createElement('span');h.className='sr-only';h.textContent=txt;t.appendChild(h);
+      var els=lines.map(function(l){
+        var line=document.createElement('span');line.className='line';line.setAttribute('aria-hidden','true');
+        // medimos una copia para saber cuántas caben (≈ 2.5 pantallas)
+        var m=document.createElement('span');m.textContent=l;line.appendChild(m);t.appendChild(line);
+        var w=m.offsetWidth+parseFloat(getComputedStyle(line).columnGap||0),side=Math.ceil(Math.ceil(innerWidth*2.5/w/2)/3)*3;
+        line.textContent='';
+        for(var i=0;i<side*2+1;i++){var s=document.createElement('span');s.textContent=l;if(Math.abs(i-side)%3===0)s.className='main';line.appendChild(s)}
+        return line;
+      });
+      var tl=gsap.timeline({scrollTrigger:{trigger:t,start:'top bottom',end:'bottom top',scrub:SCRUB}});
+      els.forEach(function(line,i){
+        var d=i%2?1:-1;
+        tl.fromTo(line,{x:d*55+'vw'},{x:0,duration:45,ease:'power1.inOut'},0)
+          .to(line,{x:-d*55+'vw',duration:55,ease:'power1.inOut'},45);
+      });
+    });
+
+    /* ---- letras con rebote elástico (toggle: restart play reverse reverse) ---- */
+    $$('.reveal-chars').forEach(function(el){
+      var cs=splitChars(el);
+      gsap.fromTo(cs,{yPercent:50,opacity:0},{yPercent:0,opacity:1,duration:.4,ease:'elastic.out(1,0.5)',stagger:.03,
+        scrollTrigger:{trigger:el,start:'top 82%',end:'top 40%',toggleActions:'restart play reverse reverse'}});
+    });
+
+    /* ---- reveal suave de párrafos y etiquetas ---- */
+    $$('.rv').forEach(function(el){
+      gsap.fromTo(el,{y:50,opacity:0},{y:0,opacity:1,duration:1.15,ease:'power4.inOut',
+        scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none reverse'}});
+    });
+
+    /* ---- fotos de familia: entran inclinadas y suben (parallax por velocidad) ---- */
+    [['.p1',-3,2],['.p2',3,3]].forEach(function(a){
+      var el=$(a[0]),sp=a[2];
+      gsap.fromTo(el,{y:50*sp,rotation:a[1]+8},{y:-25*sp,rotation:a[1],ease:'power4.out',scrollTrigger:{trigger:'.fam-grid',start:'top bottom',end:'bottom top',scrub:SCRUB}});
+    });
+
+    /* ---- platos: aparecen subiendo y enderezándose con el scroll ---- */
+    $$('.dish').forEach(function(d,i){
+      gsap.fromTo(d,{y:110,rotation:i%2?2.5:-2.5,opacity:0},{y:0,rotation:0,opacity:1,ease:'power3.out',
+        scrollTrigger:{trigger:d,start:'top bottom-=30',end:'top 70%',scrub:SCRUB}});
+    });
+    /* ---- cifras: salen escalonadas (distancia 150, rotación ±5) ---- */
+    $$('.stat').forEach(function(s,i){
+      gsap.fromTo(s,{y:150*(1+.7*i),rotation:i%2?5:-5},{y:0,rotation:0,ease:'power3.out',
+        scrollTrigger:{trigger:'.stats',start:'top bottom-=150',end:'bottom center',scrub:SCRUB}});
+    });
+
+    /* ---- líneas curvas que se dibujan con el scroll ---- */
+    var cp=$('.carta-path path');
+    if(cp){var L=cp.getTotalLength();gsap.fromTo(cp,{strokeDasharray:L,strokeDashoffset:L},{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'.carta',start:'top 65%',end:'bottom bottom',scrub:SCRUB}})}
+
+    /* ---- tira inclinada: se desplaza con el scroll ---- */
+    gsap.fromTo('.strip-in',{xPercent:0},{xPercent:-35,ease:'none',scrollTrigger:{trigger:'.strip-wrap',start:'top bottom',end:'bottom top',scrub:SCRUB}});
+
+    /* ---- transición de sección: el verde nace como un círculo que crece ---- */
+    gsap.fromTo('.datos',{clipPath:'circle(0% at 50% 0%)'},{clipPath:'circle(150% at 50% 0%)',ease:'power1.inOut',scrollTrigger:{trigger:'.datos',start:'top bottom',end:'top 30%',scrub:SCRUB}});
+    gsap.fromTo('.visita',{borderRadius:'160px 160px 0 0'},{borderRadius:'44px 44px 0 0',ease:'power2.out',scrollTrigger:{trigger:'.visita',start:'top bottom',end:'top 40%',scrub:SCRUB}});
+
+    /* ---- pie: sube con rebote elástico ---- */
+    gsap.fromTo('.foot>*',{yPercent:75,opacity:0},{yPercent:0,opacity:1,duration:1,ease:'elastic.out(1,0.85)',stagger:.12,scrollTrigger:{trigger:'.foot',start:'top 92%',toggleActions:'play none none reverse'}});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
